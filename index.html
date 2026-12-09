@@ -4859,6 +4859,24 @@ input:checked + .slider:before {
             </div>
             <input type="range" min="0.1" max="5" step="0.1" value="3.5" class="ratio-slider" id="maxDelaySlider">
           </div>
+          <!-- 新增：已读不回设置 -->
+          <div class="ratio-item" style="margin-top:8px; border-top:1px solid rgba(138,127,141,0.15); padding-top:14px;">
+            <div class="ratio-label">
+              <span>👀 已读不回</span>
+              <label class="switch" style="margin-left:auto;">
+                <input type="checkbox" id="readNoReplyToggle">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <p style="font-size:0.75rem; color:#999; margin:4px 0 10px;">关闭后对方不会出现已读不回；开启后按下方频率随机触发</p>
+          </div>
+          <div class="ratio-item" id="readNoReplyRateItem" style="display:none;">
+            <div class="ratio-label">
+              <span>已读不回频率</span>
+              <span class="ratio-value" id="readNoReplyRateValue">20%</span>
+            </div>
+            <input type="range" min="0" max="100" step="5" value="20" class="ratio-slider" id="readNoReplyRateSlider">
+          </div>
           <!-- 新增：对方随机撤回消息 -->
           <div class="ratio-item" style="margin-top:8px; border-top:1px solid rgba(138,127,141,0.15); padding-top:14px;">
             <div class="ratio-label">
@@ -6841,6 +6859,19 @@ if (this.dataManager.savePendingLetterId) {
         this.initBackgroundKeepAlive();
         this.enableBackgroundKeepAlive();
 
+        // 恢复已读不回设置 UI
+        const readNoReplyToggleEl = document.getElementById('readNoReplyToggle');
+        if (readNoReplyToggleEl) {
+            const nrEnabled = this.appData.sendSettings?.readNoReplyEnabled !== false;
+            readNoReplyToggleEl.checked = nrEnabled;
+            const nrItem = document.getElementById('readNoReplyRateItem');
+            if (nrItem) nrItem.style.display = nrEnabled ? '' : 'none';
+        }
+        const readNoReplyRateEl = document.getElementById('readNoReplyRateSlider');
+        if (readNoReplyRateEl) readNoReplyRateEl.value = this.appData.sendSettings?.readNoReplyRate ?? 20;
+        const readNoReplyRateValEl = document.getElementById('readNoReplyRateValue');
+        if (readNoReplyRateValEl) readNoReplyRateValEl.textContent = (this.appData.sendSettings?.readNoReplyRate ?? 20) + '%';
+
         // 恢复对方随机撤回设置 UI
         const otherRecallToggle = document.getElementById('otherRecallToggle');
         if (otherRecallToggle) {
@@ -8334,7 +8365,12 @@ if (maxDelayValue && this.appData.sendSettings) {
         
         this.saveAllData();
         
-        const willReply = Math.random() > 0.2;
+        const willReply = (() => {
+            const enabled = this.appData.sendSettings?.readNoReplyEnabled !== false;
+            if (!enabled) return true;
+            const rate = (this.appData.sendSettings?.readNoReplyRate ?? 20) / 100;
+            return Math.random() >= rate;
+        })();
         if (willReply) {
             this.appData.waitingForReply = true;
             this.startTypingIndicator();
@@ -8620,7 +8656,7 @@ const delay = minDelay + Math.random() * (maxDelay - minDelay);
                     this.renderMessages();
 
                     const partnerName = this.appData.otherInfo?.nickname || '对方';
-                    const msgBody = msgType === 'sticker' ? '[表情包]' : (additionalMessage.text || '发来了一条消息');
+                    const msgBody = msg.type === 'sticker' ? '[表情包]' : (msg.data || '发来了一条消息');
                     this.sendSimpleNotification(partnerName, msgBody);
 
                     if (i === messagesToSend.length - 1) {
@@ -10213,7 +10249,12 @@ const delay = minDelay + Math.random() * (maxDelay - minDelay);
                 
                 this.saveAllData();
                 
-                const willReply = Math.random() > 0.3;
+                const willReply = (() => {
+                    const enabled = this.appData.sendSettings?.readNoReplyEnabled !== false;
+                    if (!enabled) return true;
+                    const rate = (this.appData.sendSettings?.readNoReplyRate ?? 20) / 100;
+                    return Math.random() >= rate;
+                })();
                 if (willReply) {
                     this.appData.waitingForReply = true;
                     this.startTypingIndicator();
@@ -10648,6 +10689,30 @@ const delay = minDelay + Math.random() * (maxDelay - minDelay);
             });
         }
         
+        // 已读不回开关
+        const readNoReplyToggle = document.getElementById('readNoReplyToggle');
+        if (readNoReplyToggle) {
+            readNoReplyToggle.addEventListener('change', (e) => {
+                if (!this.appData.sendSettings) this.appData.sendSettings = {};
+                this.appData.sendSettings.readNoReplyEnabled = e.target.checked;
+                const rateItem = document.getElementById('readNoReplyRateItem');
+                if (rateItem) rateItem.style.display = e.target.checked ? '' : 'none';
+                this.markDirty();
+            });
+        }
+        // 已读不回频率滑块
+        const readNoReplyRateSlider = document.getElementById('readNoReplyRateSlider');
+        if (readNoReplyRateSlider) {
+            readNoReplyRateSlider.addEventListener('input', (e) => {
+                const value = parseInt(e.target.value);
+                const display = document.getElementById('readNoReplyRateValue');
+                if (display) display.textContent = value + '%';
+                if (!this.appData.sendSettings) this.appData.sendSettings = {};
+                this.appData.sendSettings.readNoReplyRate = value;
+                this.markDirty();
+            });
+        }
+
         // 对方随机撤回设置
         const otherRecallToggle = document.getElementById('otherRecallToggle');
         if (otherRecallToggle) {
@@ -12955,7 +13020,12 @@ async _afterImport() {
     }
 
     triggerReplyAfterSend(messageId) {
-        const willReply = Math.random() > 0.2; // 80%概率回复
+        const willReply = (() => {
+            const enabled = this.appData.sendSettings?.readNoReplyEnabled !== false;
+            if (!enabled) return true;
+            const rate = (this.appData.sendSettings?.readNoReplyRate ?? 20) / 100;
+            return Math.random() >= rate;
+        })(); // 按已读不回设置决定是否回复
         if (willReply) {
             this.appData.waitingForReply = true;
             this.startTypingIndicator();
