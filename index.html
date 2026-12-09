@@ -2,9 +2,14 @@
 <!-- saved from url=(0033)https://resonance520.netlify.app/ -->
 <html lang="zh-CN"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>梦角爱人</title>
 <style>
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 /* 主题色变量 - 完全保留第二个文件的所有CSS */
 :root {
   --bg-main: #bfbfbf;
@@ -40,6 +45,7 @@
 body {
   margin: 0;
   height: 100vh;
+  height: 100dvh;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   background: var(--bg-main);
   background-image: radial-gradient(#ffffff55 2px, transparent 2px);
@@ -71,11 +77,14 @@ body {
   width: 100%;
   max-width: 900px;
   height: 90vh;
+  height: 90dvh;
+  max-height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 15px;
-  padding: 15px;
+  justify-content: center;
+  gap: 12px;
+  padding: 10px 14px 16px;
   box-sizing: border-box;
   position: relative;
 }
@@ -88,6 +97,7 @@ body {
   justify-content: space-between;
   align-items: center;
   padding: 8px 0;
+  transform: translate(-10px, -6px);
 }
 
 /* 用户信息区域 */
@@ -519,15 +529,20 @@ body {
 /* 聊天区域 */
 .chat-section {
   width: 100%;
-  height: calc(100% - 120px);
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
   max-width: 800px;
   display: flex;
   flex-direction: column;
+  transform: translate(-10px, -8px);
 }
 
 .chat-container {
   width: 100%;
   height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
   background: transparent;  
   backdrop-filter: none;    
   border-radius: 18px;
@@ -539,7 +554,8 @@ body {
 
 /* 聊天消息区域 */
 .messages-area {
-  flex: 1;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
   padding: 8px 4px;
   display: flex;
@@ -798,8 +814,8 @@ body {
 
 /* 修改：缩短输入框 */
 .message-input {
-  flex: 1;
-  min-width: 200px;
+  flex: 1 1 auto;
+  min-width: 0;
   padding: 12px 16px;
   border: none;
   border-radius: 22px;
@@ -2051,6 +2067,8 @@ body {
   cursor: pointer;
   transition: all 0.2s ease;
   border: 1px solid transparent;
+  flex-shrink: 0;       /* 防止被压缩，保持每个分组宽度 */
+  white-space: nowrap;  /* 分组名称始终单行 */
 }
 
 .group-tag.active {
@@ -2088,6 +2106,7 @@ body {
 .group-name {
   font-size: 0.8rem;
   font-weight: 500;
+  white-space: nowrap;
 }
 
 .group-count {
@@ -2246,8 +2265,18 @@ input:checked + .slider:before {
 @media (max-width: 768px) {
   .container {
     height: 95vh;
-    padding: 10px;
+    height: 95dvh;
+    max-height: 100dvh;
+    padding: 6px 10px 14px;
     gap: 10px;
+  }
+
+  .chat-header {
+    transform: translate(-6px, -4px);
+  }
+
+  .chat-section {
+    transform: translate(-6px, -6px);
   }
   
   .chat-header {
@@ -4092,6 +4121,41 @@ input:checked + .slider:before {
   display: flex; align-items: center; justify-content: center; cursor: zoom-out;
 }
 .poll-img-viewer img { max-width: 94vw; max-height: 90vh; object-fit: contain; border-radius: 6px; }
+
+/* ===== App 手机端输入行：缩小+居中（放在样式表最后确保生效） ===== */
+@media (max-width: 768px) {
+  .input-area {
+    transform: translateX(6px);
+  }
+  .message-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 9px 8px;
+    font-size: 0.85rem;
+  }
+  .upload-image-button {
+    width: 37px;
+    height: 37px;
+    border-radius: 18px;
+  }
+  .continue-button {
+    width: 37px;
+    height: 37px;
+    font-size: 1.1rem;
+  }
+  .plus-menu-btn {
+    width: 37px;
+    height: 37px;
+    min-width: 37px;
+  }
+  .plus-menu-btn i {
+    font-size: 1.15rem;
+  }
+  .send-button {
+    padding: 10px 14px;
+    font-size: 0.85rem;
+  }
+}
 </style>
 <style>.Po4BvhR1CK2tJaywJ6AN path {
   fill: var(--icon-path-fill);
@@ -4683,7 +4747,11 @@ input:checked + .slider:before {
         <span style="font-weight: 500;">📁 词条分组</span>
         <button class="add-sticker-btn" id="addPhraseGroupBtn" style="width: auto; padding: 6px 12px; margin: 0;">+ 新建分组</button>
       </div>
-      <div id="phraseGroupsList" style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;"></div>
+      <div style="display: flex; align-items: center; gap: 4px; margin-bottom: 12px;">
+        <button id="scrollGroupsLeft" style="flex-shrink:0;width:24px;height:24px;border-radius:50%;border:none;background:rgba(138,127,141,0.2);cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;transition:background 0.2s;" title="向左滚动">◀</button>
+        <div id="phraseGroupsList" style="display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:8px;padding:4px 2px;width:100%;box-sizing:border-box;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;scrollbar-width:thin;"></div>
+        <button id="scrollGroupsRight" style="flex-shrink:0;width:24px;height:24px;border-radius:50%;border:none;background:rgba(138,127,141,0.2);cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;transition:background 0.2s;" title="向右滚动">▶</button>
+      </div>
     </div>
     
     <!-- 当前分组编辑区域 -->
@@ -5490,7 +5558,7 @@ input:checked + .slider:before {
           </button>
           <div style="margin-top:6px; padding:10px; background:rgba(138,127,141,0.08); border-radius:8px; display:flex; justify-content:space-between; align-items:center;">
             <span style="font-size:0.82rem; color:#666;">通知权限状态</span>
-            <span id="notificationStatus" style="font-size:0.8rem; color:#ff9800;">等待授权...</span>
+            <span id="notificationStatus" style="font-size:0.8rem; color:#ff9800; flex:1; text-align:right; margin-left:8px; line-height:1.4;">检测中...</span>
           </div>
         </div>
       </div>
@@ -7405,6 +7473,18 @@ renderPhraseGroupsUI() {
         });
     });
     
+    // 让当前选中的分组保持可见（切换后不会跑到看不见的地方）
+    const activeTag = groupsList.querySelector('.group-tag.active');
+    if (activeTag) {
+        const left = activeTag.offsetLeft;
+        const right = left + activeTag.offsetWidth;
+        if (left < groupsList.scrollLeft) {
+            groupsList.scrollLeft = Math.max(0, left - 8);
+        } else if (right > groupsList.scrollLeft + groupsList.clientWidth) {
+            groupsList.scrollLeft = right - groupsList.clientWidth + 8;
+        }
+    }
+
     this.loadCurrentGroupToEditor();
 }
 
@@ -8399,6 +8479,7 @@ const delay = minDelay + Math.random() * (maxDelay - minDelay);
                 
                 this.renderMessages();
                 this.showNotification('对方已读不回');
+                this._notifyIncoming('对方已读不回');
                 this.saveAllData();
             }, 1000 + Math.random() * 3000);
         }
@@ -8555,6 +8636,7 @@ const delay = minDelay + Math.random() * (maxDelay - minDelay);
                 this.appData.messages.push(spliceMsg);
                 this.renderMessages();
                 this.showNotification('对方发来了拼字卡消息：' + spliceText);
+                this._notifyIncoming(spliceText);
                 this.appData.waitingForReply = false;
                 this.markDirty();
                 return;
@@ -8673,10 +8755,18 @@ const delay = minDelay + Math.random() * (maxDelay - minDelay);
                 }, (i * 800) + Math.random() * 500);
             }
         } else {
-            const msgType = messagesToSend[0].type === 'sticker' ? '一个表情包' : '1条消息';
-            this.showNotification(`对方回复了${msgType}`);
+            const firstMsg = messagesToSend[0];
+            const content = firstMsg.type === 'sticker' ? '[表情包]' : (firstMsg.data || '发来了一条消息');
+            this.showNotification(`对方回复: ${content}`);
         }
-        
+
+        // 第一条消息也单独发一条系统通知（内容就是消息本身）
+        {
+            const firstMsg = messagesToSend[0];
+            const firstBody = firstMsg.type === 'sticker' ? '[表情包]' : (firstMsg.data || '发来了一条消息');
+            this._notifyIncoming(firstBody);
+        }
+
         this.appData.waitingForReply = false;
         this.saveAllData();
     }
@@ -10283,6 +10373,7 @@ const delay = minDelay + Math.random() * (maxDelay - minDelay);
                         
                         this.renderMessages();
                         this.showNotification('对方已读不回');
+                        this._notifyIncoming('对方已读不回');
                         this.saveAllData();
                     }, 1000 + Math.random() * 3000);
                 }
@@ -11114,6 +11205,18 @@ if (deduplicatePhrasesBtn) deduplicatePhrasesBtn.addEventListener('click', () =>
 const addGroupBtn = document.getElementById('addPhraseGroupBtn');
 if (addGroupBtn) addGroupBtn.addEventListener('click', () => this.addPhraseGroup());
 
+// 分组条左右滚动按钮
+const scrollGroupsLeft = document.getElementById('scrollGroupsLeft');
+if (scrollGroupsLeft) scrollGroupsLeft.addEventListener('click', () => {
+    const list = document.getElementById('phraseGroupsList');
+    if (list) list.scrollBy({ left: -140, behavior: 'smooth' });
+});
+const scrollGroupsRight = document.getElementById('scrollGroupsRight');
+if (scrollGroupsRight) scrollGroupsRight.addEventListener('click', () => {
+    const list = document.getElementById('phraseGroupsList');
+    if (list) list.scrollBy({ left: 140, behavior: 'smooth' });
+});
+
 const editGroupBtn = document.getElementById('editGroupBtn');
 if (editGroupBtn) editGroupBtn.addEventListener('click', () => {
     if (this.appData.phraseGroups.currentGroupId) {
@@ -11566,6 +11669,7 @@ const delay = minDelay + Math.random() * (maxDelay - minDelay);
             if (this.appData.tarotSettings?.enabled && this.appData.tarotSettings.customPhrases?.length > 0) {
                 this.generateTarotReply('continue');
                 this.showNotification(`对方抽取了塔罗牌进行占卜 🔮`);
+                this._notifyIncoming('对方抽取了塔罗牌进行占卜 🔮');
             } else {
                 this.autoSendMessage();
             }
@@ -11898,6 +12002,7 @@ const delay = minDelay + Math.random() * (maxDelay - minDelay);
             this.renderMessages();
             this.saveAllData();
             this.showNotification(`对方正在播放: ${selectedMusic.name}`);
+            this._notifyIncoming(`对方正在播放: ${selectedMusic.name}`);
         }, 1000 + Math.random() * 2000);
     }
     
@@ -11929,24 +12034,20 @@ const delay = minDelay + Math.random() * (maxDelay - minDelay);
         span.textContent = message;
         span.style.flex = '1';
         span.style.minWidth = '0';
-        const closeBtn = document.createElement('button');
-        closeBtn.className = 'notif-close';
-        closeBtn.textContent = '✕';
-        closeBtn.title = '关闭提示';
-        closeBtn.addEventListener('click', () => notification.remove());
         notification.appendChild(span);
-        notification.appendChild(closeBtn);
         document.body.appendChild(notification);
         // 显示时长随文字长度自动延长：基础 4 秒 + 每 20 字 1.5 秒，最多 15 秒（长提示不再一闪而过）
         const duration = Math.min(4000 + Math.floor(message.length / 20) * 1500, 15000);
         setTimeout(() => { if (notification.parentNode) notification.remove(); }, duration);
+        // 说明：系统通知一律由各业务处显式发送，这里不再自动发，避免同一条消息弹两遍
+    }
 
-        // 同时发送系统通知
-        if (message.includes('对方') || message.includes('回复') || message.includes('发来') || message.includes('收到')) {
-            let title = this.appData?.appearanceSettings?.appTitle || this.appData?.otherInfo?.nickname || '梦角爱人';
-            let body = message.length > 100 ? message.substring(0, 100) + '...' : message;
-            this.sendSimpleNotification(title, body);
-        }
+    /**
+     * 发一条"对方发来消息"的系统通知，内容就是消息本身
+     */
+    _notifyIncoming(text, fallback) {
+        const partnerName = this.appData?.otherInfo?.nickname || '对方';
+        this.sendSimpleNotification(partnerName, text || fallback || '发来了一条消息');
     }
 
     // ===== 基于 push-plugin 的通知系统 =====
@@ -11973,33 +12074,69 @@ const delay = minDelay + Math.random() * (maxDelay - minDelay);
         const testBtn = document.getElementById('testNotificationBtn');
 
         if (requestBtn) {
-            requestBtn.addEventListener('click', () => {
-                if (this.pushPlugin) {
-                    this.pushPlugin.requestPermission();
-                    setTimeout(() => this.updateNotificationStatusUIFromPlugin(), 500);
-                } else if ('Notification' in window) {
-                    Notification.requestPermission().then(() => {
-                        setTimeout(() => this.updateNotificationStatusUIFromPlugin(), 300);
-                        this.showNotification(Notification.permission === 'granted' ? '通知权限已授予 ✅' : '通知权限被拒绝 ❌');
-                    });
+            requestBtn.addEventListener('click', async () => {
+                // 环境完全没有系统通知能力：直接说明用应用内提醒，不出现"被拒绝"
+                if (!this._hasNotifApi()) {
+                    this.showNotification('当前环境不支持系统通知，已使用应用内提醒');
+                    this.updateNotificationStatusUIFromPlugin();
+                    return;
                 }
+                // 1) 先试插件（部分浏览器插件通道更稳）
+                if (this.pushPlugin) {
+                    try { this.pushPlugin.requestPermission(); } catch (e) {}
+                    await new Promise(r => setTimeout(r, 600));
+                }
+                // 2) 插件没拿到授权 → 再用系统原生请求（有些手机只认原生）
+                let perm = this._notifPermission();
+                if (perm !== 'granted') {
+                    try {
+                        await new Promise((resolve) => {
+                            let settled = false;
+                            const done = (v) => { if (!settled) { settled = true; resolve(v); } };
+                            const ret = Notification.requestPermission((state) => done(state));
+                            if (ret && typeof ret.then === 'function') ret.then(done).catch(() => done(this._notifPermission()));
+                            setTimeout(() => done(this._notifPermission()), 8000);
+                        });
+                    } catch (e) {}
+                }
+                this.updateNotificationStatusUIFromPlugin();
+                perm = this._notifPermission();
+                if (perm === 'granted') this.showNotification('通知权限已授予 ✅');
+                else this.showNotification('已开启应用内提醒，系统通知可在浏览器设置中允许');
             });
         }
 
         if (testBtn) {
             testBtn.addEventListener('click', () => {
-                if (this.pushPlugin && Notification.permission === 'granted') {
-                    const appTitle = this.appData?.appearanceSettings?.appTitle || '梦角爱人';
-                    this.pushPlugin.sendNotification(appTitle, '🧪 这是一条测试通知');
-                    this.showNotification('✅ 测试推送已发送');
-                } else if (!this.pushPlugin && Notification.permission === 'granted') {
-                    const appTitle = this.appData?.appearanceSettings?.appTitle || '梦角爱人';
-                    try { new Notification(appTitle, { body: '🧪 这是一条测试通知', tag: 'test-' + Date.now() }); } catch(e){}
+                const appTitle = this.appData?.appearanceSettings?.appTitle || '梦角爱人';
+                if (this._notifPermission() === 'granted') {
+                    this.sendSimpleNotification(appTitle, '🧪 这是一条测试通知');
                     this.showNotification('✅ 测试推送已发送');
                 } else {
-                    this.showNotification('请先点击"请求通知权限"按钮并允许通知');
+                    // 没有系统通知权限时用应用内提醒演示，绝不提示"被拒绝"
+                    this.showNotification('🧪 应用内提醒测试：新消息会像这样弹出');
                 }
             });
+        }
+    }
+
+    // 本机是否真的具备系统通知能力（部分 WebView 里属性存在、对象却是 undefined）
+    _hasNotifApi() {
+        try {
+            return typeof window.Notification !== 'undefined' && window.Notification !== null
+                && typeof window.Notification.permission === 'string';
+        } catch (e) {
+            return false;
+        }
+    }
+
+    // 读取通知权限（任何机型都不抛错）
+    _notifPermission() {
+        try {
+            if (!this._hasNotifApi()) return 'unsupported';
+            return Notification.permission || 'default';
+        } catch (e) {
+            return 'unsupported';
         }
     }
 
@@ -12007,14 +12144,19 @@ const delay = minDelay + Math.random() * (maxDelay - minDelay);
      * 从插件状态更新权限UI
      */
     updateNotificationStatusUIFromPlugin() {
-        if (!('Notification' in window)) {
-            this.updateNotificationStatusUI('不支持通知', '#f44336');
+        const perm = this._notifPermission();
+        if (perm === 'unsupported') {
+            // 没有系统通知能力的机型：直接说明用应用内提醒
+            this.updateNotificationStatusUI('应用内提醒（本机不支持系统通知）', '#8a7f8d');
             return;
         }
-        switch (Notification.permission) {
-            case 'granted': this.updateNotificationStatusUI('已授权 ✅', '#4caf50'); break;
-            case 'denied':  this.updateNotificationStatusUI('已拒绝 ❌', '#f44336'); break;
-            default:        this.updateNotificationStatusUI('未授权，请点击上方按钮', '#ff9800'); break;
+        if (perm === 'granted') {
+            this.updateNotificationStatusUI('已授权 ✅', '#4caf50');
+        } else if (perm === 'denied') {
+            // 部分手机/内置浏览器会直接返回 denied，这里不提示"被拒绝"，静默降级到应用内提醒
+            this.updateNotificationStatusUI('应用内提醒（系统通知可在浏览器设置开启）', '#ff9800');
+        } else {
+            this.updateNotificationStatusUI('未授权，请点击上方按钮', '#ff9800');
         }
     }
 
@@ -12027,7 +12169,7 @@ const delay = minDelay + Math.random() * (maxDelay - minDelay);
      * 发送新消息通知（替换旧 sendSystemNotification）
      */
     sendSimpleNotification(title, body, options = {}) {
-        if (!('Notification' in window) || Notification.permission !== 'granted') return;
+        if (this._notifPermission() !== 'granted') return;
         // 防重复：200ms 内不重复
         const now = Date.now();
         if (now - (this._lastNotifTime || 0) < 200) return;
@@ -13051,6 +13193,7 @@ const delay = minDelay + Math.random() * (maxDelay - minDelay);
                 }
                 this.renderMessages();
                 this.showNotification('对方已读不回');
+                this._notifyIncoming('对方已读不回');
                 this.saveAllData();
             }, 1000 + Math.random() * 3000);
         }
@@ -13196,6 +13339,7 @@ sendLetter() {
         if (remaining > 0) {
             const minutes = Math.ceil(remaining / 60000);
             this.showNotification(`对方还在准备回复上一封信，预计${minutes}分钟后回复`);
+            this._notifyIncoming(`对方还在准备回复上一封信，预计${minutes}分钟后回复`);
             return;
         }
     }
@@ -13359,6 +13503,7 @@ if (this.appData.letterReplies.length > 20) {
         this.saveAllData();
         
         this.showNotification(`收到对方回信！包含${selectedPhrases.length}个字卡`);
+        this._notifyIncoming(`收到对方回信！包含${selectedPhrases.length}个字卡`);
     }, typingDelay);
 }
 
@@ -13742,6 +13887,7 @@ generatePhraseReply() {
     this.renderMessages();
     this.saveAllData();
     this.showNotification('对方回复了一条消息');
+    this._notifyIncoming(phraseMessage.text);
 }
 
 // 生成一条对方发送的表情包消息
@@ -13770,6 +13916,7 @@ generateStickerReply() {
     this.renderMessages();
     this.saveAllData();
     this.showNotification('对方发送了一个表情包');
+    this._notifyIncoming('[表情包]');
 }
 
 // 生成一条对方发送的拍一拍消息
